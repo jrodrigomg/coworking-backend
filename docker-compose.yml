@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: workspace_mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT}:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./docker/mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - workspace_net
+
+  api:
+    build: .
+    container_name: workspace_api
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - mariadb
+    ports:
+      - "${PORT}:3000"
+    networks:
+      - workspace_net
+
+networks:
+  workspace_net:
+
+volumes:
+  mariadb_data:
